@@ -34,6 +34,9 @@ export function usageOf(usage: EaiTokenUsage, account: string) {
         limit: usableLimit,
         unit: "tokens",
         display,
+        // 到期时间来自 usage/detailList 的 expireDate（最早到期的一笔未过期额度），
+        // 有剩时路由（expiring）才能按到期排序。已过期额度走下面的 runsOut 分支。
+        ...(usage.runsOutAt ? { runsOutAt: usage.runsOutAt } : {}),
         ...(usage.expTokens > 0
           ? { runsOut: usage.expTokens, runsOutAt: "" }
           : {}),
