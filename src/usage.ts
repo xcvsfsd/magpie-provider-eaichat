@@ -34,6 +34,10 @@ export function usageOf(usage: EaiTokenUsage, account: string) {
         limit: usableLimit,
         unit: "tokens",
         display,
+        // used 是「已用占上限的百分比」：路由页 known 靠它算份额，缺了它
+        // 只剩文本 → known 缺失 → 显示「用量未知」。
+        // 与 magpie 自己算的一致：used 用 totalTokens 作分母（0080 现网为 33.33%）。
+        used: usage.totalTokens > 0 ? (100 * usage.usedTokens) / usage.totalTokens : 0,
         // 到期时间来自 usage/detailList 的 expireDate（最早到期的一笔未过期额度），
         // 有剩时路由（expiring）才能按到期排序。已过期额度走下面的 runsOut 分支。
         ...(usage.runsOutAt ? { runsOutAt: usage.runsOutAt } : {}),
