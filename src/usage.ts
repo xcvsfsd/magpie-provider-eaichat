@@ -40,7 +40,9 @@ export function usageOf(usage: EaiTokenUsage, account: string) {
         used: usage.totalTokens > 0 ? (100 * usage.usedTokens) / usage.totalTokens : 0,
         // 到期时间来自 usage/detailList 的 expireDate（最早到期的一笔未过期额度），
         // 有剩时路由（expiring）才能按到期排序。已过期额度走下面的 runsOut 分支。
-        ...(usage.runsOutAt ? { runsOutAt: usage.runsOutAt } : {}),
+        // resetsAt 同填到期时间：Token 额度不重置、只过期，但路由页「到期前用完」的
+        // 行只在重置时间（renews，来自 resetsAt）里显示日期，这样才看得到天数。
+        ...(usage.runsOutAt ? { runsOutAt: usage.runsOutAt, resetsAt: usage.runsOutAt } : {}),
         ...(usage.expTokens > 0
           ? { runsOut: usage.expTokens, runsOutAt: "" }
           : {}),
